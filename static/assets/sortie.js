@@ -105,7 +105,7 @@
     boot.hidden = false;
     const engage = () => {
       if (boot.dataset.done) return; boot.dataset.done = '1'; store.sset('booted', '1');
-      play('boot'); boot.style.transition = 'opacity .5s'; boot.style.opacity = '0';
+      play('boot'); musStart(); boot.style.transition = 'opacity .5s'; boot.style.opacity = '0';
       setTimeout(() => { boot.remove(); startConsole(); }, reduced ? 0 : 500);
     };
     boot.addEventListener('click', engage);
@@ -146,4 +146,36 @@
     });
     apply();
   }
+
+  // ---- v2: heavier SFX ----
+  SFX.click = () => { tone(90, 0, 0.16, 'sine', 0.9, 40); noise(0, 0.05, 0.6, 1800); tone(240, 0.03, 0.05, 'square', 0.2, 120); };
+  SFX.hover = () => { tone(700, 0, 0.05, 'sawtooth', 0.07, 1100); };
+
+  // ---- v2: original generative ambient score ----
+  let musOn = store.get('mus', '1') === '1', mus = null, musAsked = false;
+  const tMus = document.getElementById('t-mus');
+  const syncMus = () => tMus && tMus.setAttribute('aria-pressed', String(musOn));
+  function musStart() {
+    if (mus || !musOn || body.classList.contains('plain')) return;
+    if (!musAsked && !store.sget('booted')) return;
+    const a = audio(); if (!a) return;
+    const g = a.createGain(); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(0.5, a.currentTime + 4);
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 0.7; lp.connect(g); g.connect(master);
+    const chords = [[55, 82.41, 110, 164.81], [49, 73.42, 98, 146.83], [58.27, 87.31, 116.54, 174.61], [51.91, 77.78, 103.83, 155.56]];
+    const oscs = chords[0].map((f, i) => { const o = a.createOscillator(), og = a.createGain(); o.type = i % 2 ? 'sawtooth' : 'triangle'; o.frequency.value = f; o.detune.value = (i - 1.5) * 6; og.gain.value = 0.22; o.connect(og); og.connect(lp); o.start(); return o; });
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.05; lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    let ci = 0;
+    const t1 = setInterval(() => { ci = (ci + 1) % chords.length; oscs.forEach((o, i) => o.frequency.linearRampToValueAtTime(chords[ci][i], a.currentTime + 6)); }, 16000);
+    const t2 = setInterval(() => { if (Math.random() < 0.6) tone(880 * (Math.random() < 0.5 ? 1 : 1.5), 0, 1.8, 'sine', 0.08); }, 7000);
+    mus = { g, oscs, lfo, t1, t2 };
+  }
+  function musStop() {
+    if (!mus) return; const n = mus; mus = null; clearInterval(n.t1); clearInterval(n.t2);
+    n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 0.6);
+    setTimeout(() => { n.oscs.forEach(o => o.stop()); n.lfo.stop(); }, 700);
+  }
+  syncMus();
+  tMus && tMus.addEventListener('click', () => { musOn = !musOn; musAsked = musOn; store.set('mus', musOn ? '1' : '0'); syncMus(); musOn ? musStart() : musStop(); });
+  tPlain && tPlain.addEventListener('click', () => { body.classList.contains('plain') ? musStop() : musStart(); });
+  addEventListener('pointerdown', musStart); addEventListener('keydown', musStart);
 }

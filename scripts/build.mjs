@@ -79,6 +79,7 @@ ${pre}
 <a class="logo" href="${r}index.html">${logoSvg}<span>${esc(cfg.title)}<small>field log of ${esc(cfg.pilot)}</small></span></a>
 <nav class="nav" aria-label="Main">${nav}</nav>
 <div class="sys"><span id="clock" aria-label="Local time"></span>
+<button class="tog" id="t-mus" aria-pressed="true" title="Ambient music">MUSIC</button>
 <button class="tog" id="t-sfx" aria-pressed="true" title="Sound effects (M)">SFX</button>
 <button class="tog" id="t-plain" aria-pressed="false" title="Plain reading mode (P)">PLAIN</button></div>
 </div></header>
@@ -201,7 +202,8 @@ function pageDossier() {
 function pageMission(p, i) {
   const r = '../'; const prev = missions[i - 1], next = missions[i + 1]; const c = campaigns[p.campaign];
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, author: { '@type': 'Person', name: cfg.pilot }, url: p.abs, keywords: p.tags.join(', ') };
-  const body = `<article class="debrief">
+  const index = Object.keys(campaigns).map(k => { const ms = missions.filter(m => m.campaign === k); return ms.length ? `<h3>${esc(campaigns[k].title.toUpperCase())}</h3><ul>${ms.map(m => `<li><a href="${r}${m.url}"${m === p ? ' aria-current="page"' : ''}>#${pad(m.n)} ${esc(m.title)}</a></li>`).join('')}</ul>` : ''; }).join('');
+  const body = `<div class="codex"><aside class="plate idx"><div class="bar"><span>ARCHIVE INDEX</span></div><div class="in">${index}</div></aside><article class="debrief">
 <header class="plate"><div class="bar"><span>MISSION DEBRIEF · #${pad(p.n)}</span><span>${esc(fmtDate(p.date))}</span></div>
 <div class="head"><div class="kicker">${c ? `<a href="${r}campaigns.html#${esc(p.campaign)}" style="color:inherit">${esc(c.title.toUpperCase())}</a> · ` : ''}${p.mins} MIN READ</div>
 <h1>${esc(p.title)}</h1><p style="font-size:18px;color:var(--ink-2);margin:0 0 12px">${esc(p.summary || '')}</p>${tagList(p.tags)}
@@ -209,7 +211,7 @@ function pageMission(p, i) {
 <section class="plate sec"><div class="in prose">${p.html}</div></section>
 <nav class="pager" aria-label="More missions">${prev ? `<a class="plate" href="${r}${prev.url}"><small>◂ PREVIOUS MISSION</small><b>${esc(prev.title)}</b></a>` : '<span></span>'}
 ${next ? `<a class="plate" href="${r}${next.url}" style="text-align:right"><small>NEXT MISSION ▸</small><b>${esc(next.title)}</b></a>` : `<a class="plate" href="${r}log.html" style="text-align:right"><small>RETURN TO</small><b>Mission log</b></a>`}</nav>
-</article>`;
+</article></div>`;
   return layout({ title: p.title, desc: p.summary, r, body, ogUrl: p.abs, extraHead: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` });
 }
 

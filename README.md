@@ -26,4 +26,4 @@ npm run preview
 
 ## Theme
 
-An original late-90s mech-command console in the Yellow Summer palette. All sound effects are synthesized in the browser with WebAudio; no game assets are used. Keys: `1`–`4` menu, `M` sound, `P` plain reading mode (also good for recruiters).
+An original dark hangar-console theme: metal panels, an archive-style reader, a generated ambient score and synthesized sound effects (WebAudio, no samples, no game assets). Keys: `1`–`4` menu, `M` sound, `P` plain reading mode (also good for recruiters).
