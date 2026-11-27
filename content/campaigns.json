@@ -1,0 +1,15 @@
+{
+  "postgres-replication": {
+    "title": "Operation Twin Engines",
+    "subtitle": "Postgres streaming replication from scratch, behind a FastAPI app",
+    "brief": "Stand up a primary and a hot standby Postgres in Docker, wire a small FastAPI service to them, then break things on purpose: failover, lag, and read routing.",
+    "status": "in-progress",
+    "x_thread": "",
+    "objectives": [
+      "Verify the standby is streaming (pg_stat_replication, replay lag)",
+      "Route reads to the replica from FastAPI",
+      "Kill the primary and promote the standby",
+      "Write the full thread for X"
+    ]
+  }
+}
