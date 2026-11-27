@@ -2,7 +2,7 @@
 
 Daily sorties from the build bay: a field log of what I build, break and fix every day.
 
-**Live:** https://USERNAME.github.io/sortie
+**Live:** https://swapnilchand.github.io/sortie
 
 ## How it works
 
@@ -16,7 +16,6 @@ Daily sorties from the build bay: a field log of what I build, break and fix eve
 
 1. Create a public repo named `sortie` and push this folder to `main`.
 2. Go to repo **Settings → Pages → Source: GitHub Actions**.
-3. Replace `USERNAME` in `site.config.json` and this README with your GitHub handle.
 
 ## Local preview
 

@@ -8,6 +8,7 @@ tags: [postgres, docker, fastapi, replication]
 summary: Built a tiny FastAPI service on a Docker network, then started cloning the primary Postgres into a streaming standby with pg_basebackup.
 reel:
 x:
+draft: true
 ---
 
 ## Objective

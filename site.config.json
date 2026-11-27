@@ -2,17 +2,18 @@
   "title": "SORTIE",
   "tagline": "Daily sorties from the build bay.",
   "description": "A field log of what I build, break and fix every day: backends, databases, infra and the occasional rabbit hole.",
-  "pilot": "Swapnil",
+  "pilot": "Swapnil Chand",
   "role": "Software engineer, backend and infra",
   "location": "India (IST, UTC+5:30)",
-  "url": "https://USERNAME.github.io/sortie",
+  "url": "https://swapnilchand.github.io/sortie",
   "hiring": true,
   "links": {
-    "github": "https://github.com/USERNAME",
-    "x": "https://x.com/USERNAME",
-    "instagram": "https://instagram.com/USERNAME",
+    "github": "https://github.com/SwapnilChand",
+    "x": "https://x.com/chwapnil",
+    "instagram": "",
     "linkedin": "",
-    "email": "you@example.com",
+    "portfolio": "https://swapnilc.vercel.app",
+    "email": "",
     "resume": ""
   }
 }

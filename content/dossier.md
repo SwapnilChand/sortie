@@ -1,11 +1,10 @@
-I'm Swapnil, a software engineer who likes the layer under the app: databases, containers, networking and the glue in between. This site is my daily log. Every entry is something I actually built, broke or fixed that day, written up so the next person (often future me) can skip the hard part.
+I'm Swapnil Chand, a software engineer who likes the layer under the app: databases, containers, networking and the glue in between. This site is my daily log. Every entry is something I actually built, broke or fixed that day, written up so the next person (often future me) can skip the hard part.
 
 ## What I work with
 
-- **Backend:** Python (FastAPI), Go, REST and background workers
-- **Data:** PostgreSQL (replication, tuning), MongoDB
-- **Infra:** Docker, Linux (daily driver: Arch + Hyprland), CI/CD
-- **Mobile, when needed:** Flutter
+- **Backend:** Python (FastAPI)
+- **Data:** PostgreSQL
+- **Infra:** Docker, Linux (daily driver: Arch + Hyprland)
 
 ## How I work
 

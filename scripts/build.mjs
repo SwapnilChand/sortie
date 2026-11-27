@@ -95,7 +95,7 @@ const logRows = (list, r) => list.map(p => `<tr data-tags="${esc(p.tags.join(' '
 <td class="n">#${pad(p.n)}</td><td class="d">${esc(fmtDate(p.date))}</td>
 <td class="c3"><a class="t" href="${r}${p.url}">${esc(p.title)}</a><div style="font-size:14px;color:var(--ink-2);margin-top:3px">${esc(p.summary || '')}</div></td>
 <td class="c4">${tagList(p.tags)}</td></tr>`).join('');
-const logTable = (list, r) => `<div class="scroll"><table class="log"><thead><tr><th>NO.</th><th>DATE</th><th>MISSION</th><th>LOADOUT</th></tr></thead><tbody>${logRows(list, r)}</tbody></table></div>`;
+const logTable = (list, r) => !list.length ? '<p style="margin:0;color:var(--ink-2)">No debriefs on file yet.</p>' : `<div class="scroll"><table class="log"><thead><tr><th>NO.</th><th>DATE</th><th>MISSION</th><th>LOADOUT</th></tr></thead><tbody>${logRows(list, r)}</tbody></table></div>`;
 
 function campaignCard(slug, r, withThread) {
   const c = campaigns[slug]; const ms = missions.filter(p => p.campaign === slug);
@@ -137,7 +137,8 @@ const mechSvg = `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"
 
 // ---- pages ----
 function pageIndex() {
-  const p = latestFirst[0]; const r = '';
+  const r = '';
+  const p = latestFirst[0] || { n: 0, title: 'Awaiting first sortie', date: new Date().toISOString().slice(0, 10), tags: [], summary: 'No missions logged yet. The first debrief lands here.', url: 'log.html', abs: SITE + '/', mins: 0, campaign: '' };
   const active = Object.keys(campaigns).filter(k => campaigns[k].status !== 'complete');
   const menu = [['log.html', '1', 'MISSION LOG', `${missions.length} debrief${missions.length === 1 ? '' : 's'} on file`],
     ['campaigns.html', '2', 'CAMPAIGNS', 'Multi-day deep dives'],
@@ -154,11 +155,11 @@ function pageIndex() {
 <div class="hero">
 <nav class="menu" aria-label="Console menu">${menu}
 ${cfg.hiring ? `<div class="hire plate">▲ OPEN TO WORK · ${esc(cfg.role)}. <a href="dossier.html">Read the dossier</a></div>` : ''}</nav>
-<section class="plate tx" aria-labelledby="tx-h"><div class="bar"><span><span class="lamp" style="display:inline-block;margin-right:8px"></span>LATEST TRANSMISSION · MISSION ${pad(p.n)}</span><span>${esc(fmtDate(p.date))}</span></div>
+<section class="plate tx" aria-labelledby="tx-h"><div class="bar"><span><span class="lamp" style="display:inline-block;margin-right:8px"></span>${p.n ? `LATEST TRANSMISSION · MISSION ${pad(p.n)}` : "STANDING BY"}</span><span>${esc(fmtDate(p.date))}</span></div>
 <div class="in"><h2 id="tx-h" style="font-size:clamp(26px,3.4vw,40px)"><a href="${p.url}" style="color:inherit;text-decoration:none">${esc(p.title)}</a></h2>
-<div class="meta"><span>CAMPAIGN: ${esc(campaigns[p.campaign]?.title || '—')}</span><span>${p.mins} MIN READ</span>${tagList(p.tags)}</div>
+<div class="meta"><span>CAMPAIGN: ${esc(campaigns[p.campaign]?.title || '—')}</span>${p.mins ? `<span>${p.mins} MIN READ</span>` : ''}${tagList(p.tags)}</div>
 <p class="sum" data-type data-text="${esc(p.summary || '')}">${esc(p.summary || '')}</p>
-<div class="actions"><a class="btn" href="${p.url}">READ DEBRIEF ▸</a><a class="btn ghost" href="${xIntent(p)}" target="_blank" rel="noopener">POST TO X ↗</a>${p.reel ? `<a class="btn ghost" href="${esc(p.reel)}" target="_blank" rel="noopener">WATCH REEL ↗</a>` : ''}</div>
+<div class="actions">${p.n ? `<a class="btn" href="${p.url}">READ DEBRIEF ▸</a><a class="btn ghost" href="${xIntent(p)}" target="_blank" rel="noopener">POST TO X ↗</a>` : `<a class="btn" href="dossier.html">READ THE DOSSIER ▸</a>`}${p.reel ? `<a class="btn ghost" href="${esc(p.reel)}" target="_blank" rel="noopener">WATCH REEL ↗</a>` : ''}</div>
 <div class="scope"><div class="fig">${mechSvg}</div>
 <div class="stats"><div class="stat plate"><b>${missions.length}</b><span>MISSIONS LOGGED</span></div><div class="stat plate"><b>${Object.keys(campaigns).length}</b><span>CAMPAIGNS</span></div>
 <div class="stat plate"><b>${streak()}</b><span>DAY STREAK</span></div><div class="stat plate"><b>${allTags.length}</b><span>SYSTEMS TOUCHED</span></div></div></div>
@@ -184,7 +185,7 @@ function pageCampaigns() {
 function pageDossier() {
   const { md } = parse(path.join(ROOT, 'content/dossier.md'));
   const L = cfg.links;
-  const comms = [['GitHub', L.github], ['X', L.x], ['Instagram (reels)', L.instagram], ['LinkedIn', L.linkedin], ['Résumé (PDF)', L.resume]]
+  const comms = [['Portfolio', L.portfolio], ['GitHub', L.github], ['X', L.x], ['Instagram (reels)', L.instagram], ['LinkedIn', L.linkedin], ['Résumé (PDF)', L.resume]]
     .filter(([, u]) => u).map(([n, u]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(n.toUpperCase())} ↗</a>`).join('');
   const body = `<div class="dossier">
 <aside class="plate id"><div class="bar"><span>PILOT ID</span><span class="lamp"></span></div><div class="in">
