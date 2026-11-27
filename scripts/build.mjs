@@ -190,7 +190,7 @@ function pageDossier() {
     .filter(([, u]) => u).map(([n, u]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(n.toUpperCase())} ↗</a>`).join('');
   const body = `<div class="dossier">
 <aside class="plate id"><div class="bar"><span>PILOT ID</span><span class="lamp"></span></div><div class="in">
-<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="var(--plate-2)"/><path d="M100 20 172 60v80l-72 40-72-40V60z" fill="none" stroke="var(--gold)" stroke-width="4"/><path d="M68 132 100 68l32 64h-20l-12-24-12 24z" fill="var(--bar)"/></svg>
+<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="var(--plate-2)"/><path d="M100 20 172 60v80l-72 40-72-40V60z" fill="none" stroke="var(--gold)" stroke-width="4"/><path d="M68 132 100 68l32 64h-20l-12-24-12 24z" fill="var(--ink)"/></svg>
 <h1 style="font-size:30px;margin:0">${esc(cfg.pilot)}</h1><div style="color:var(--ink-2)">${esc(cfg.role)}</div>
 <dl><dt>BASE</dt><dd>${esc(cfg.location)}</dd><dt>MISSIONS</dt><dd>${missions.length}</dd><dt>STATUS</dt><dd>${cfg.hiring ? '<b style="color:var(--rust)">Open to work</b>' : 'Deployed'}</dd></dl>
 <div class="comms">${cfg.links.email ? `<span class="btn" style="justify-content:center">${esc(cfg.links.email)}</span>` : ''}${comms}</div></div></aside>
