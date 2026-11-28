@@ -50,7 +50,8 @@ function streak() {
 
 // ---- pieces ----
 const logoSvg = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9v14l-13 7-13-7V9z" fill="none" stroke="#c9a650" stroke-width="2.4"/><path d="M10 20 16 9l6 11h-4l-2-4-2 4z" fill="#f4ecd8"/></svg>`;
-const xIntent = p => `https://x.com/intent/post?text=${encodeURIComponent(`Mission ${pad(p.n)}: ${p.title}`)}&url=${encodeURIComponent(p.abs)}`;
+// reader-facing share: prefills only the post title + link, so a reader posts about it
+const shareIntent = p => `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(p.abs)}`;
 
 function layout({ title, desc, r, body, current, ogUrl, extraHead = '', pre = '', hud = true, screen = '' }) {
   const full = title ? `${title} · ${cfg.title}` : `${cfg.title} · ${cfg.pilot}'s field log`;
@@ -217,21 +218,33 @@ function pageDossier() {
   return layout({ title: 'Pilot dossier', desc: `${cfg.pilot}: ${cfg.role}. ${cfg.description}`, r: '', body, current: 'dossier.html', ogUrl: `${SITE}/dossier.html` });
 }
 
-const walkerSvg = `<svg class="mech" viewBox="0 0 200 200" role="img" aria-label="Animated walker unit on station">
-<ellipse cx="100" cy="188" rx="62" ry="8" fill="#000" opacity=".4"/>
-<g stroke="#0a1826" stroke-width="2" stroke-linejoin="round">
-<g class="pistonL"><path d="M80 118 72 154 66 184h16l4-28 6-36z" fill="#1b3350"/><rect x="62" y="180" width="30" height="9" fill="#12263c"/></g>
-<g class="pistonR"><path d="M120 118 128 154 134 184h-16l-4-28-6-36z" fill="#1b3350"/><rect x="108" y="180" width="30" height="9" fill="#12263c"/></g>
-<path d="M66 68h68l10 24-12 36H70L58 92z" fill="#27496e"/>
-<rect x="82" y="54" width="36" height="20" rx="3" fill="#163050"/>
-<rect x="88" y="58" width="24" height="10" fill="#63d4ff" opacity=".85" stroke="none"/>
-<circle class="lamp" cx="100" cy="44" r="5" fill="#ff5a3c" stroke="none"/>
-<rect x="40" y="64" width="24" height="26" fill="#2d5578"/><rect x="136" y="64" width="24" height="26" fill="#2d5578"/>
-<g fill="#0a1826" stroke="none"><circle cx="48" cy="72" r="2.4"/><circle cx="56" cy="72" r="2.4"/><circle cx="48" cy="82" r="2.4"/><circle cx="56" cy="82" r="2.4"/><circle cx="144" cy="72" r="2.4"/><circle cx="152" cy="72" r="2.4"/><circle cx="144" cy="82" r="2.4"/><circle cx="152" cy="82" r="2.4"/></g>
-<rect x="92" y="104" width="16" height="10" fill="#12263c"/>
-</g>
-<g class="scan"><line x1="100" y1="68" x2="100" y2="28" stroke="#5fd0ff" stroke-width="1.5" stroke-opacity=".5"/></g>
-</svg>`;
+// Original voxel walker, rendered isometric at build time. Serves as the static
+// fallback; mech3d.js upgrades it to a rotating 3D render where WebGL is available.
+function voxelMech() {
+  const U = 15, cx = Math.cos(Math.PI / 6), sy = Math.sin(Math.PI / 6);
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = i => Math.max(0, Math.min(255, Math.round(((n >> i) & 255) * f))); return '#' + ((1 << 24) + (c(16) << 16) + (c(8) << 8) + c(0)).toString(16).slice(1); };
+  const hull = '#2f6aa0', dark = '#1d3c5e', foot = '#13293f', pod = '#3a79a8', glow = '#64d6ff', warn = '#ff5a3c';
+  const V = [];
+  V.push([-1, 0, 0, foot], [-1, 0, 1, foot], [1, 0, 0, foot], [1, 0, 1, foot]);
+  for (let y = 1; y <= 2; y++) { V.push([-1, y, 0, dark], [1, y, 0, dark]); }
+  for (let x = -1; x <= 1; x++) for (let z = 0; z <= 1; z++) { V.push([x, 3, z, hull], [x, 4, z, hull]); }
+  V.push([0, 4, 2, glow], [0, 5, 0, dark], [0, 6, 0, warn]);
+  V.push([-2, 4, 0, pod], [2, 4, 0, pod], [-2, 4, 1, dark], [2, 4, 1, dark], [-2, 4, 2, dark], [2, 4, 2, dark]);
+  const proj = (x, y, z) => [(x - z) * U * cx, (x + z) * U * sy - y * U];
+  V.sort((a, b) => (a[0] + a[2] + a[1]) - (b[0] + b[2] + b[1]));
+  let faces = '', minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  const poly = (arr, fill) => { faces += `<polygon points="${arr.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="${fill}"/>`; for (const q of arr) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); } };
+  for (const [x, y, z, c] of V) {
+    const p = (dx, dy, dz) => proj(x + dx, y + dy, z + dz);
+    const A = p(0, 1, 0), B = p(1, 1, 0), C = p(1, 1, 1), D = p(0, 1, 1), Bb = p(1, 0, 0), Cb = p(1, 0, 1), Db = p(0, 0, 1);
+    poly([C, D, Db, Cb], shade(c, 0.62));   // front (z+)
+    poly([B, C, Cb, Bb], shade(c, 0.82));   // right (x+)
+    poly([A, B, C, D], shade(c, 1.18));      // top
+  }
+  const pad = 8, w = (maxX - minX) + pad * 2, h = (maxY - minY) + pad * 2;
+  return `<svg class="voxel" viewBox="${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="Voxel walker unit">${faces}</svg>`;
+}
+const VOXEL_SVG = voxelMech();
 
 function pageMission(p, i) {
   const r = '../'; const prev = missions[i - 1], next = missions[i + 1]; const c = campaigns[p.campaign];
@@ -242,13 +255,13 @@ function pageMission(p, i) {
   const mm = prose.match(/^\s*<figure class="briefmap">[\s\S]*?<\/figure>/);
   if (mm) { mapHtml = mm[0]; prose = prose.slice(mm[0].length); }
   const left = `${mapHtml}
-<div class="unitbay">${walkerSvg}<div class="cap">Unit SW-01 · on station</div></div>
+<div class="unitbay"><div id="mech3d" class="mech3d">${VOXEL_SVG}</div><div class="cap">Unit SW-07 · voxel render</div></div>
 <aside class="plate idx"><div class="bar"><span>Archive index</span></div><div class="in">${index}</div></aside>`;
   const body = `<article class="debrief">
 <header class="plate"><div class="bar"><span>Mission debrief · #${pad(p.n)}</span><span>${esc(fmtDate(p.date))}</span></div>
 <div class="head"><div class="kicker">${c ? `<a href="${r}campaigns.html#${esc(p.campaign)}" style="color:inherit">${esc(c.title.toUpperCase())}</a> · ` : ''}${p.mins} MIN READ</div>
 <h1>${esc(p.title)}</h1><p style="font-size:18px;color:var(--ink-2);margin:0 0 12px">${esc(p.summary || '')}</p>${tagList(p.tags)}
-<div class="actions"><a class="btn" href="${xIntent(p)}" target="_blank" rel="noopener">POST TO X ↗</a>${p.reel ? `<a class="btn ghost" href="${esc(p.reel)}" target="_blank" rel="noopener">WATCH REEL ↗</a>` : ''}${p.x ? `<a class="btn ghost" href="${esc(p.x)}" target="_blank" rel="noopener">DISCUSS ON X ↗</a>` : ''}</div></div></header>
+<div class="actions"><button class="btn" data-copy="permalink">COPY LINK</button><a class="btn ghost" href="${shareIntent(p)}" target="_blank" rel="noopener">SHARE ON X ↗</a>${p.reel ? `<a class="btn ghost" href="${esc(p.reel)}" target="_blank" rel="noopener">WATCH REEL ↗</a>` : ''}${p.x ? `<a class="btn ghost" href="${esc(p.x)}" target="_blank" rel="noopener">JOIN DISCUSSION ↗</a>` : ''}<input id="permalink" type="text" readonly value="${esc(p.abs)}" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;opacity:0"></div></div></header>
 <div class="brief">
 <div class="brief-left">${left}</div>
 <div class="brief-right"><section class="plate"><div class="in prose">${prose}</div></section>
@@ -256,7 +269,7 @@ function pageMission(p, i) {
 ${next ? `<a class="plate" href="${r}${next.url}" style="text-align:right"><small>NEXT MISSION ▸</small><b>${esc(next.title)}</b></a>` : `<a class="plate" href="${r}log.html" style="text-align:right"><small>RETURN TO</small><b>Mission log</b></a>`}</nav>
 </div></div>
 </article>`;
-  return layout({ title: p.title, desc: p.summary, r, body, screen: 'brief', ogUrl: p.abs, extraHead: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` });
+  return layout({ title: p.title, desc: p.summary, r, body, screen: 'brief', ogUrl: p.abs, extraHead: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><script defer src="${r}assets/mech3d.js"></script>` });
 }
 
 function rss() {
