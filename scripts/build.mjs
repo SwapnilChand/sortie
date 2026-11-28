@@ -52,9 +52,9 @@ function streak() {
 const logoSvg = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9v14l-13 7-13-7V9z" fill="none" stroke="#c9a650" stroke-width="2.4"/><path d="M10 20 16 9l6 11h-4l-2-4-2 4z" fill="#f4ecd8"/></svg>`;
 const xIntent = p => `https://x.com/intent/post?text=${encodeURIComponent(`Mission ${pad(p.n)}: ${p.title}`)}&url=${encodeURIComponent(p.abs)}`;
 
-function layout({ title, desc, r, body, current, ogUrl, extraHead = '', pre = '' }) {
+function layout({ title, desc, r, body, current, ogUrl, extraHead = '', pre = '', hud = true, screen = '' }) {
   const full = title ? `${title} · ${cfg.title}` : `${cfg.title} · ${cfg.pilot}'s field log`;
-  const nav = [['index.html', 'CONSOLE'], ['log.html', 'MISSION LOG'], ['campaigns.html', 'CAMPAIGNS'], ['dossier.html', 'DOSSIER']]
+  const tabs = [['index.html', 'MENU'], ['log.html', 'LOG'], ['campaigns.html', 'CAMPAIGNS'], ['dossier.html', 'DOSSIER']]
     .map(([h, l]) => `<a href="${r}${h}"${current === h ? ' aria-current="page"' : ''}>${l}</a>`).join('');
   const ticker = latestFirst.slice(0, 6).map(p => `<span>▸ MISSION ${pad(p.n)} · ${esc(p.title.toUpperCase())}</span>`).join('')
     + (cfg.hiring ? `<span>▲ PILOT AVAILABLE FOR HIRE · ${esc(cfg.role.toUpperCase())}</span>` : '');
@@ -73,20 +73,21 @@ function layout({ title, desc, r, body, current, ogUrl, extraHead = '', pre = ''
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${r}assets/sortie.css">
 ${extraHead}
-</head><body>
+</head><body${screen ? ` data-screen="${screen}"` : ''}>
 ${pre}
-<header class="top"><div class="wrap">
-<a class="logo" href="${r}index.html">${logoSvg}<span>${esc(cfg.title)}<small>field log of ${esc(cfg.pilot)}</small></span></a>
-<nav class="nav" aria-label="Main">${nav}</nav>
-<div class="sys"><span id="clock" aria-label="Local time"></span>
+<div class="console"><div class="screenbox">
+${hud ? `<div class="returnbar"><a class="rb-home" href="${r}index.html">&#9664; Menu</a><span class="rb-brand">${esc(cfg.title)}</span><nav class="rb-tabs" aria-label="Sections">${tabs}</nav></div>` : ''}
+<main>${body}</main>
+</div>
+<div class="ticker" aria-hidden="true"><div>${ticker}${ticker}</div></div>
+</div>
+<div class="controls">
+<span id="clock" aria-label="Local time"></span>
 <button class="tog" id="t-mus" aria-pressed="true" title="Ambient music">MUSIC</button>
 <button class="tog" id="t-sfx" aria-pressed="true" title="Sound effects (M)">SFX</button>
 <button class="tog" id="t-plain" aria-pressed="false" title="Plain reading mode (P)">PLAIN</button></div>
-</div></header>
-<main class="wrap">${body}</main>
-<div class="ticker" aria-hidden="true"><div>${ticker}${ticker}</div></div>
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(cfg.pilot)} · built from plain Markdown, deployed on GitHub Pages</span>
-<span><a href="${r}rss.xml">RSS</a> · keys: number keys jump · M sound · P plain</span></div></footer>
+<span><a href="${r}rss.xml">RSS</a> · number keys jump · M sound · P plain</span></div></footer>
 <script src="${r}assets/sortie.js"></script>
 </body></html>`;
 }
@@ -144,15 +145,24 @@ function pageIndex() {
   const nC = Object.keys(campaigns).length;
   const crest = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 88 28v44L50 94 12 72V28z" fill="none" stroke="#ff6a1f" stroke-width="3"/><path d="M30 68 50 26l20 42h-12l-8-17-8 17z" fill="#ffb23d"/></svg>`;
   const stars = [[120,80],[300,150],[520,60],[770,120],[980,70],[1110,160],[210,260],[640,210],[900,250],[1050,310],[420,300],[80,340],[1160,300],[360,70]]
-    .map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${(x + y) % 4 ? 1 : 1.7}" fill="#ffd9b8" opacity="${0.25 + ((x + y) % 5) / 12}"/>`).join('');
+    .map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${(x + y) % 4 ? 1 : 1.7}" fill="#dbe8ff" opacity="${0.25 + ((x + y) % 5) / 12}"/>`).join('');
   const backdrop = `<svg class="backdrop" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><radialGradient id="sky" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#1c0f08"/><stop offset="55%" stop-color="#0a0809"/><stop offset="100%" stop-color="#060507"/></radialGradient>
-<linearGradient id="atm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8c42" stop-opacity=".85"/><stop offset="100%" stop-color="#ff6a1f" stop-opacity="0"/></linearGradient>
-<radialGradient id="pl" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#16191d"/><stop offset="100%" stop-color="#080a0c"/></radialGradient></defs>
+<defs>
+<radialGradient id="sky" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#17110b"/><stop offset="55%" stop-color="#0a0809"/><stop offset="100%" stop-color="#050609"/></radialGradient>
+<radialGradient id="earth" cx="40%" cy="26%" r="82%"><stop offset="0" stop-color="#2f74ad"/><stop offset="52%" stop-color="#123a60"/><stop offset="100%" stop-color="#05121f"/></radialGradient>
+<radialGradient id="atm" cx="50%" cy="50%" r="50%"><stop offset="83%" stop-color="#5fd0ff" stop-opacity="0"/><stop offset="95%" stop-color="#5fd0ff" stop-opacity=".5"/><stop offset="100%" stop-color="#5fd0ff" stop-opacity="0"/></radialGradient>
+<clipPath id="pc"><circle cx="600" cy="1150" r="660"/></clipPath>
+</defs>
 <rect width="1200" height="620" fill="url(#sky)"/>${stars}
-<ellipse cx="600" cy="1060" rx="780" ry="540" fill="url(#atm)" opacity=".55"/>
-<circle cx="600" cy="1120" r="640" fill="url(#pl)" stroke="#ff8c42" stroke-width="3" stroke-opacity=".75"/>
-<path d="M0 455 Q600 405 1200 455" fill="none" stroke="#ff6a1f" stroke-opacity=".22" stroke-width="1.5"/></svg>`;
+<circle cx="600" cy="1150" r="712" fill="url(#atm)"/>
+<circle cx="600" cy="1150" r="660" fill="url(#earth)" stroke="#5fd0ff" stroke-width="2.5" stroke-opacity=".55"/>
+<g clip-path="url(#pc)" fill="#1f6e4f" fill-opacity=".5">
+<path d="M230 560q90-44 165-8q66 28 18 76q-78 52-165 18q-64-32-18-86z"/>
+<path d="M630 520q130-32 214 22q54 36-10 74q-130 44-236 2q-44-44 32-98z"/>
+<path d="M470 650q74-22 128 16q32 32-20 58q-86 26-138-12q-22-36 30-62z"/>
+</g>
+<g clip-path="url(#pc)"><rect x="600" y="490" width="640" height="1320" fill="#040d18" opacity=".45"/></g>
+</svg>`;
   const mk = (href, key, label, sub, cls = '') => `<a class="mbtn ${cls}" href="${esc(href)}" data-key="${key}"><span class="mb-key">${key}</span><span class="mb-main"><b>${esc(label)}</b><span>${esc(sub)}</span></span><span class="mb-go">&#9656;</span></a>`;
   const items = []; let k = 1;
   if (has) { items.push(`<a class="mbtn hot" href="${p.url}" data-key="${k}"><span class="mb-key">&#9656;</span><span class="mb-main"><b>Latest sortie</b><span>#${pad(p.n)} · ${esc(p.title)}</span></span><span class="mb-go">&#9656;</span></a>`); k++; }
@@ -175,7 +185,7 @@ ${cfg.hiring ? `<div class="hire">&#9650; Open to work · ${esc(cfg.role)} — <
 </div></section>
 <section class="plate sec"><div class="bar"><span>Mission log · recent</span><a href="log.html">Full log &#9656;</a></div><div class="in">${logTable(latestFirst.slice(0, 8), r)}</div></section>
 ${Object.keys(campaigns).filter(s => campaigns[s].status !== 'complete').length ? `<div class="camps sec">${Object.keys(campaigns).filter(s => campaigns[s].status !== 'complete').map(s => campaignCard(s, r, false)).join('')}</div>` : ''}`;
-  return layout({ r, body, pre, current: 'index.html' });
+  return layout({ r, body, pre, hud: false, current: 'index.html' });
 }
 
 function pageLog() {
@@ -207,20 +217,46 @@ function pageDossier() {
   return layout({ title: 'Pilot dossier', desc: `${cfg.pilot}: ${cfg.role}. ${cfg.description}`, r: '', body, current: 'dossier.html', ogUrl: `${SITE}/dossier.html` });
 }
 
+const walkerSvg = `<svg class="mech" viewBox="0 0 200 200" role="img" aria-label="Animated walker unit on station">
+<ellipse cx="100" cy="188" rx="62" ry="8" fill="#000" opacity=".4"/>
+<g stroke="#0a1826" stroke-width="2" stroke-linejoin="round">
+<g class="pistonL"><path d="M80 118 72 154 66 184h16l4-28 6-36z" fill="#1b3350"/><rect x="62" y="180" width="30" height="9" fill="#12263c"/></g>
+<g class="pistonR"><path d="M120 118 128 154 134 184h-16l-4-28-6-36z" fill="#1b3350"/><rect x="108" y="180" width="30" height="9" fill="#12263c"/></g>
+<path d="M66 68h68l10 24-12 36H70L58 92z" fill="#27496e"/>
+<rect x="82" y="54" width="36" height="20" rx="3" fill="#163050"/>
+<rect x="88" y="58" width="24" height="10" fill="#63d4ff" opacity=".85" stroke="none"/>
+<circle class="lamp" cx="100" cy="44" r="5" fill="#ff5a3c" stroke="none"/>
+<rect x="40" y="64" width="24" height="26" fill="#2d5578"/><rect x="136" y="64" width="24" height="26" fill="#2d5578"/>
+<g fill="#0a1826" stroke="none"><circle cx="48" cy="72" r="2.4"/><circle cx="56" cy="72" r="2.4"/><circle cx="48" cy="82" r="2.4"/><circle cx="56" cy="82" r="2.4"/><circle cx="144" cy="72" r="2.4"/><circle cx="152" cy="72" r="2.4"/><circle cx="144" cy="82" r="2.4"/><circle cx="152" cy="82" r="2.4"/></g>
+<rect x="92" y="104" width="16" height="10" fill="#12263c"/>
+</g>
+<g class="scan"><line x1="100" y1="68" x2="100" y2="28" stroke="#5fd0ff" stroke-width="1.5" stroke-opacity=".5"/></g>
+</svg>`;
+
 function pageMission(p, i) {
   const r = '../'; const prev = missions[i - 1], next = missions[i + 1]; const c = campaigns[p.campaign];
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, datePublished: p.date, author: { '@type': 'Person', name: cfg.pilot }, url: p.abs, keywords: p.tags.join(', ') };
   const index = Object.keys(campaigns).map(k => { const ms = missions.filter(m => m.campaign === k); return ms.length ? `<h3>${esc(campaigns[k].title.toUpperCase())}</h3><ul>${ms.map(m => `<li><a href="${r}${m.url}"${m === p ? ' aria-current="page"' : ''}>#${pad(m.n)} ${esc(m.title)}</a></li>`).join('')}</ul>` : ''; }).join('');
-  const body = `<div class="codex"><aside class="plate idx"><div class="bar"><span>ARCHIVE INDEX</span></div><div class="in">${index}</div></aside><article class="debrief">
-<header class="plate"><div class="bar"><span>MISSION DEBRIEF · #${pad(p.n)}</span><span>${esc(fmtDate(p.date))}</span></div>
+  // hoist a leading tactical map out of the prose into the left briefing column
+  let prose = p.html, mapHtml = '';
+  const mm = prose.match(/^\s*<figure class="briefmap">[\s\S]*?<\/figure>/);
+  if (mm) { mapHtml = mm[0]; prose = prose.slice(mm[0].length); }
+  const left = `${mapHtml}
+<div class="unitbay">${walkerSvg}<div class="cap">Unit SW-01 · on station</div></div>
+<aside class="plate idx"><div class="bar"><span>Archive index</span></div><div class="in">${index}</div></aside>`;
+  const body = `<article class="debrief">
+<header class="plate"><div class="bar"><span>Mission debrief · #${pad(p.n)}</span><span>${esc(fmtDate(p.date))}</span></div>
 <div class="head"><div class="kicker">${c ? `<a href="${r}campaigns.html#${esc(p.campaign)}" style="color:inherit">${esc(c.title.toUpperCase())}</a> · ` : ''}${p.mins} MIN READ</div>
 <h1>${esc(p.title)}</h1><p style="font-size:18px;color:var(--ink-2);margin:0 0 12px">${esc(p.summary || '')}</p>${tagList(p.tags)}
 <div class="actions"><a class="btn" href="${xIntent(p)}" target="_blank" rel="noopener">POST TO X ↗</a>${p.reel ? `<a class="btn ghost" href="${esc(p.reel)}" target="_blank" rel="noopener">WATCH REEL ↗</a>` : ''}${p.x ? `<a class="btn ghost" href="${esc(p.x)}" target="_blank" rel="noopener">DISCUSS ON X ↗</a>` : ''}</div></div></header>
-<section class="plate sec"><div class="in prose">${p.html}</div></section>
+<div class="brief">
+<div class="brief-left">${left}</div>
+<div class="brief-right"><section class="plate"><div class="in prose">${prose}</div></section>
 <nav class="pager" aria-label="More missions">${prev ? `<a class="plate" href="${r}${prev.url}"><small>◂ PREVIOUS MISSION</small><b>${esc(prev.title)}</b></a>` : '<span></span>'}
 ${next ? `<a class="plate" href="${r}${next.url}" style="text-align:right"><small>NEXT MISSION ▸</small><b>${esc(next.title)}</b></a>` : `<a class="plate" href="${r}log.html" style="text-align:right"><small>RETURN TO</small><b>Mission log</b></a>`}</nav>
-</article></div>`;
-  return layout({ title: p.title, desc: p.summary, r, body, ogUrl: p.abs, extraHead: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` });
+</div></div>
+</article>`;
+  return layout({ title: p.title, desc: p.summary, r, body, screen: 'brief', ogUrl: p.abs, extraHead: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` });
 }
 
 function rss() {

@@ -17,7 +17,7 @@
     if (!ac) {
       try {
         ac = new (window.AudioContext || window.webkitAudioContext)();
-        master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination);
+        master = ac.createGain(); master.gain.value = 0.3; master.connect(ac.destination);
       } catch (e) { return null; }
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -181,6 +181,6 @@
 
   // ---- v3: sharper mechanical menu SFX ----
   SFX.hover = () => { tone(2000, 0, 0.014, 'square', 0.05); };
-  SFX.click = () => { tone(1500, 0, 0.018, 'square', 0.22); noise(0.004, 0.05, 0.5, 2600); tone(320, 0.02, 0.06, 'square', 0.18, 170); };
+  SFX.click = () => { tone(68, 0, 0.24, 'sine', 1.0, 34); tone(150, 0, 0.09, 'square', 0.45, 58); noise(0, 0.06, 0.8, 480); };
   SFX.confirm = () => { tone(780, 0, 0.05, 'square', 0.24); tone(1180, 0.06, 0.09, 'square', 0.2); };
 }
