@@ -55,7 +55,7 @@ const shareIntent = p => `https://x.com/intent/post?text=${encodeURIComponent(p.
 
 function layout({ title, desc, r, body, current, ogUrl, extraHead = '', pre = '', hud = true, screen = '' }) {
   const full = title ? `${title} · ${cfg.title}` : `${cfg.title} · ${cfg.pilot}'s field log`;
-  const tabs = [['index.html', 'MENU'], ['log.html', 'LOG'], ['campaigns.html', 'CAMPAIGNS'], ['dossier.html', 'DOSSIER']]
+  const tabs = [['index.html', 'MENU'], ['log.html', 'LOG'], ['campaigns.html', 'CAMPAIGNS'], ['dossier.html', 'ABOUT']]
     .map(([h, l]) => `<a href="${r}${h}"${current === h ? ' aria-current="page"' : ''}>${l}</a>`).join('');
   const ticker = latestFirst.slice(0, 6).map(p => `<span>▸ MISSION ${pad(p.n)} · ${esc(p.title.toUpperCase())}</span>`).join('')
     + (cfg.hiring ? `<span>▲ PILOT AVAILABLE FOR HIRE · ${esc(cfg.role.toUpperCase())}</span>` : '');
@@ -169,7 +169,7 @@ function pageIndex() {
   if (has) { items.push(`<a class="mbtn hot" href="${p.url}" data-key="${k}"><span class="mb-key">&#9656;</span><span class="mb-main"><b>Latest sortie</b><span>#${pad(p.n)} · ${esc(p.title)}</span></span><span class="mb-go">&#9656;</span></a>`); k++; }
   items.push(mk('log.html', k++, 'Mission log', `${missions.length} debrief${missions.length === 1 ? '' : 's'} on file`));
   items.push(mk('campaigns.html', k++, 'Campaigns', `${nC} active`));
-  items.push(mk('dossier.html', k++, 'Pilot dossier', cfg.hiring ? 'Open to work' : 'Service record'));
+  items.push(mk('dossier.html', k++, 'About', cfg.hiring ? 'Open to work' : 'Who I am'));
   items.push(mk(cfg.links.github, k++, 'Comms', 'GitHub · X · Instagram'));
   const pre = `<div id="boot" hidden role="dialog" aria-label="Start"><div class="scr">
 <div class="logo-big">${esc(cfg.title)}</div>
@@ -208,14 +208,14 @@ function pageDossier() {
   const comms = [['Portfolio', L.portfolio], ['GitHub', L.github], ['X', L.x], ['Instagram (reels)', L.instagram], ['LinkedIn', L.linkedin], ['Résumé (PDF)', L.resume]]
     .filter(([, u]) => u).map(([n, u]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(n.toUpperCase())} ↗</a>`).join('');
   const body = `<div class="dossier">
-<aside class="plate id"><div class="bar"><span>PILOT ID</span><span class="lamp"></span></div><div class="in">
+<aside class="plate id"><div class="bar"><span>PROFILE</span><span class="lamp"></span></div><div class="in">
 <svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="var(--plate-2)"/><path d="M100 20 172 60v80l-72 40-72-40V60z" fill="none" stroke="var(--gold)" stroke-width="4"/><path d="M68 132 100 68l32 64h-20l-12-24-12 24z" fill="var(--ink)"/></svg>
 <h1 style="font-size:30px;margin:0">${esc(cfg.pilot)}</h1><div style="color:var(--ink-2)">${esc(cfg.role)}</div>
 <dl><dt>BASE</dt><dd>${esc(cfg.location)}</dd><dt>MISSIONS</dt><dd>${missions.length}</dd><dt>STATUS</dt><dd>${cfg.hiring ? '<b style="color:var(--rust)">Open to work</b>' : 'Deployed'}</dd></dl>
 <div class="comms">${cfg.links.email ? `<span class="btn" style="justify-content:center">${esc(cfg.links.email)}</span>` : ''}${comms}</div></div></aside>
-<section class="plate"><div class="bar"><span>DOSSIER</span><span>CLEARANCE: PUBLIC</span></div><div class="in prose">${marked.parse(md)}
+<section class="plate"><div class="bar"><span>ABOUT</span></div><div class="in prose">${marked.parse(md)}
 <h2>Recent missions</h2><ul>${latestFirst.slice(0, 5).map(p => `<li><a href="${p.url}">${esc(p.title)}</a> <span style="color:var(--ink-2)">· ${esc(fmtDate(p.date))}</span></li>`).join('')}</ul></div></section></div>`;
-  return layout({ title: 'Pilot dossier', desc: `${cfg.pilot}: ${cfg.role}. ${cfg.description}`, r: '', body, current: 'dossier.html', ogUrl: `${SITE}/dossier.html` });
+  return layout({ title: 'About', desc: `${cfg.pilot}: ${cfg.role}. ${cfg.description}`, r: '', body, current: 'dossier.html', ogUrl: `${SITE}/dossier.html` });
 }
 
 // Original voxel walker, rendered isometric at build time. Serves as the static
