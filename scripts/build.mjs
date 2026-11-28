@@ -70,7 +70,7 @@ function layout({ title, desc, r, body, current, ogUrl, extraHead = '', pre = ''
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.title)}" href="${r}rss.xml">
 <link rel="icon" href="${r}assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${r}assets/sortie.css">
 ${extraHead}
 </head><body>
@@ -86,7 +86,7 @@ ${pre}
 <main class="wrap">${body}</main>
 <div class="ticker" aria-hidden="true"><div>${ticker}${ticker}</div></div>
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(cfg.pilot)} · built from plain Markdown, deployed on GitHub Pages</span>
-<span><a href="${r}rss.xml">RSS</a> · keys: 1–4 menu, M sound, P plain</span></div></footer>
+<span><a href="${r}rss.xml">RSS</a> · keys: number keys jump · M sound · P plain</span></div></footer>
 <script src="${r}assets/sortie.js"></script>
 </body></html>`;
 }
@@ -139,34 +139,42 @@ const mechSvg = `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"
 // ---- pages ----
 function pageIndex() {
   const r = '';
-  const p = latestFirst[0] || { n: 0, title: 'Awaiting first sortie', date: new Date().toISOString().slice(0, 10), tags: [], summary: 'No missions logged yet. The first debrief lands here.', url: 'log.html', abs: SITE + '/', mins: 0, campaign: '' };
-  const active = Object.keys(campaigns).filter(k => campaigns[k].status !== 'complete');
-  const menu = [['log.html', '1', 'MISSION LOG', `${missions.length} debrief${missions.length === 1 ? '' : 's'} on file`],
-    ['campaigns.html', '2', 'CAMPAIGNS', 'Multi-day deep dives'],
-    ['dossier.html', '3', 'PILOT DOSSIER', 'Who I am, what I work with'],
-    [cfg.links.github, '4', 'COMMS', 'GitHub, X, Instagram']]
-    .map(([h, k, b, s]) => `<a class="mbtn plate" href="${esc(h)}" data-key="${k}"><span class="k">${k}</span><span><b>${b}</b><span>${s}</span></span></a>`).join('');
+  const has = missions.length > 0;
+  const p = latestFirst[0];
+  const nC = Object.keys(campaigns).length;
+  const crest = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 88 28v44L50 94 12 72V28z" fill="none" stroke="#ff6a1f" stroke-width="3"/><path d="M30 68 50 26l20 42h-12l-8-17-8 17z" fill="#ffb23d"/></svg>`;
+  const stars = [[120,80],[300,150],[520,60],[770,120],[980,70],[1110,160],[210,260],[640,210],[900,250],[1050,310],[420,300],[80,340],[1160,300],[360,70]]
+    .map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${(x + y) % 4 ? 1 : 1.7}" fill="#ffd9b8" opacity="${0.25 + ((x + y) % 5) / 12}"/>`).join('');
+  const backdrop = `<svg class="backdrop" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="sky" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#1c0f08"/><stop offset="55%" stop-color="#0a0809"/><stop offset="100%" stop-color="#060507"/></radialGradient>
+<linearGradient id="atm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8c42" stop-opacity=".85"/><stop offset="100%" stop-color="#ff6a1f" stop-opacity="0"/></linearGradient>
+<radialGradient id="pl" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#16191d"/><stop offset="100%" stop-color="#080a0c"/></radialGradient></defs>
+<rect width="1200" height="620" fill="url(#sky)"/>${stars}
+<ellipse cx="600" cy="1060" rx="780" ry="540" fill="url(#atm)" opacity=".55"/>
+<circle cx="600" cy="1120" r="640" fill="url(#pl)" stroke="#ff8c42" stroke-width="3" stroke-opacity=".75"/>
+<path d="M0 455 Q600 405 1200 455" fill="none" stroke="#ff6a1f" stroke-opacity=".22" stroke-width="1.5"/></svg>`;
+  const mk = (href, key, label, sub, cls = '') => `<a class="mbtn ${cls}" href="${esc(href)}" data-key="${key}"><span class="mb-key">${key}</span><span class="mb-main"><b>${esc(label)}</b><span>${esc(sub)}</span></span><span class="mb-go">&#9656;</span></a>`;
+  const items = []; let k = 1;
+  if (has) { items.push(`<a class="mbtn hot" href="${p.url}" data-key="${k}"><span class="mb-key">&#9656;</span><span class="mb-main"><b>Latest sortie</b><span>#${pad(p.n)} · ${esc(p.title)}</span></span><span class="mb-go">&#9656;</span></a>`); k++; }
+  items.push(mk('log.html', k++, 'Mission log', `${missions.length} debrief${missions.length === 1 ? '' : 's'} on file`));
+  items.push(mk('campaigns.html', k++, 'Campaigns', `${nC} active`));
+  items.push(mk('dossier.html', k++, 'Pilot dossier', cfg.hiring ? 'Open to work' : 'Service record'));
+  items.push(mk(cfg.links.github, k++, 'Comms', 'GitHub · X · Instagram'));
   const pre = `<div id="boot" hidden role="dialog" aria-label="Start"><div class="scr">
 <div class="logo-big">${esc(cfg.title)}</div>
-<div class="lines">${['TACTICAL FIELD LOG v1.0', 'LINKING TO GITHUB PAGES RELAY ........ OK', `LOADING ${missions.length} MISSION DEBRIEF(S) ........ OK`, `PILOT: ${cfg.pilot.toUpperCase()} · ${cfg.role.toUpperCase()}`, 'ALL SYSTEMS NOMINAL']
-    .map((l, i) => `<div style="animation-delay:${0.15 + i * 0.22}s">&gt; ${esc(l)}</div>`).join('')}</div>
+<div class="lines">${['TACTICAL FIELD LOG v2.1', 'LINKING TO GITHUB PAGES RELAY ........ OK', `LOADING ${missions.length} MISSION DEBRIEF(S) ........ OK`, `PILOT: ${cfg.pilot.toUpperCase()} · ${cfg.role.toUpperCase()}`, 'ALL SYSTEMS NOMINAL'].map((l, i) => `<div style="animation-delay:${0.15 + i * 0.22}s">&gt; ${esc(l)}</div>`).join('')}</div>
 <div class="go">CLICK OR PRESS ANY KEY TO ENGAGE</div></div></div>`;
-  const body = `
-<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(cfg.title)}: ${esc(cfg.pilot)}'s daily engineering log</h1>
-<div class="hero">
-<nav class="menu" aria-label="Console menu">${menu}
-${cfg.hiring ? `<div class="hire plate">▲ OPEN TO WORK · ${esc(cfg.role)}. <a href="dossier.html">Read the dossier</a></div>` : ''}</nav>
-<section class="plate tx" aria-labelledby="tx-h"><div class="bar"><span><span class="lamp" style="display:inline-block;margin-right:8px"></span>${p.n ? `LATEST TRANSMISSION · MISSION ${pad(p.n)}` : "STANDING BY"}</span><span>${esc(fmtDate(p.date))}</span></div>
-<div class="in"><h2 id="tx-h" style="font-size:clamp(26px,3.4vw,40px)"><a href="${p.url}" style="color:inherit;text-decoration:none">${esc(p.title)}</a></h2>
-<div class="meta"><span>CAMPAIGN: ${esc(campaigns[p.campaign]?.title || '—')}</span>${p.mins ? `<span>${p.mins} MIN READ</span>` : ''}${tagList(p.tags)}</div>
-<p class="sum" data-type data-text="${esc(p.summary || '')}">${esc(p.summary || '')}</p>
-<div class="actions">${p.n ? `<a class="btn" href="${p.url}">READ DEBRIEF ▸</a><a class="btn ghost" href="${xIntent(p)}" target="_blank" rel="noopener">POST TO X ↗</a>` : `<a class="btn" href="dossier.html">READ THE DOSSIER ▸</a>`}${p.reel ? `<a class="btn ghost" href="${esc(p.reel)}" target="_blank" rel="noopener">WATCH REEL ↗</a>` : ''}</div>
-<div class="scope"><div class="fig">${mechSvg}</div>
-<div class="stats"><div class="stat plate"><b>${missions.length}</b><span>MISSIONS LOGGED</span></div><div class="stat plate"><b>${Object.keys(campaigns).length}</b><span>CAMPAIGNS</span></div>
-<div class="stat plate"><b>${streak()}</b><span>DAY STREAK</span></div><div class="stat plate"><b>${allTags.length}</b><span>SYSTEMS TOUCHED</span></div></div></div>
-</div></section></div>
-<section class="plate sec"><div class="bar"><span>MISSION LOG · RECENT</span><a href="log.html">FULL LOG ▸</a></div><div class="in">${logTable(latestFirst.slice(0, 8), r)}</div></section>
-${active.length ? `<div class="sec"><div class="camps">${active.map(s => campaignCard(s, r, false)).join('')}</div></div>` : ''}`;
+  const body = `<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(cfg.title)}: ${esc(cfg.pilot)}'s daily engineering log</h1>
+<section class="menu-screen">${backdrop}
+<div class="menu-core"><div class="crest">${crest}</div>
+<h2 class="wordmark">${esc(cfg.title)}</h2>
+<p class="tagline">${esc(cfg.tagline)}</p>
+<nav class="mainmenu" aria-label="Main menu">${items.join('')}</nav>
+${cfg.hiring ? `<div class="hire">&#9650; Open to work · ${esc(cfg.role)} — <a href="dossier.html">read the dossier</a></div>` : ''}
+<div class="menu-stats"><span><b>${missions.length}</b> missions</span><span><b>${nC}</b> campaigns</span><span><b>${streak()}</b> day streak</span><span><b>${allTags.length}</b> systems</span></div>
+</div></section>
+<section class="plate sec"><div class="bar"><span>Mission log · recent</span><a href="log.html">Full log &#9656;</a></div><div class="in">${logTable(latestFirst.slice(0, 8), r)}</div></section>
+${Object.keys(campaigns).filter(s => campaigns[s].status !== 'complete').length ? `<div class="camps sec">${Object.keys(campaigns).filter(s => campaigns[s].status !== 'complete').map(s => campaignCard(s, r, false)).join('')}</div>` : ''}`;
   return layout({ r, body, pre, current: 'index.html' });
 }
 

@@ -178,4 +178,9 @@
   tMus && tMus.addEventListener('click', () => { musOn = !musOn; musAsked = musOn; store.set('mus', musOn ? '1' : '0'); syncMus(); musOn ? musStart() : musStop(); });
   tPlain && tPlain.addEventListener('click', () => { body.classList.contains('plain') ? musStop() : musStart(); });
   addEventListener('pointerdown', musStart); addEventListener('keydown', musStart);
+
+  // ---- v3: sharper mechanical menu SFX ----
+  SFX.hover = () => { tone(2000, 0, 0.014, 'square', 0.05); };
+  SFX.click = () => { tone(1500, 0, 0.018, 'square', 0.22); noise(0.004, 0.05, 0.5, 2600); tone(320, 0.02, 0.06, 'square', 0.18, 170); };
+  SFX.confirm = () => { tone(780, 0, 0.05, 'square', 0.24); tone(1180, 0.06, 0.09, 'square', 0.2); };
 }
